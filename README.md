@@ -27,7 +27,7 @@ O planejamento dos testes foi feito antes de acessar o sistema, usando as regras
 | Aluno do IFCE | R$ 0,00 | R$ 0,00 | R$ 0,00 |
 | Comunidade externa | R$ 15,00 | R$ 7,50 | R$ 0,00 |
 
-A regra M5, diz que os alunos do IFCE são isentos de pagamento. Já os participantes da comunidade externa pagam R$ 15,00 na primeira inscrição e R$ 7,50 na segunda. A entrada na lista de espera é de graça, independentemente do perfil.
+A regra M5 diz que os alunos do IFCE são isentos de pagamento. Já os participantes da comunidade externa pagam R$ 15,00 na primeira inscrição e R$ 7,50 na segunda. A entrada na lista de espera é de graça, independentemente do perfil.
 
 ### 1c. Casos de teste
 
@@ -54,18 +54,30 @@ A regra M5, diz que os alunos do IFCE são isentos de pagamento. Já os particip
 
 | ID | Resultado esperado | Resultado obtido | Passou? |
 |---|---|---|---|
-| CT01 | Confirmada, R$ 0,00 | | |
-| CT02 | Confirmada, R$ 15,00 | | |
-| CT03 | Confirmada, R$ 7,50 | | |
-| CT04 | Confirmada, R$ 0,00 | | |
-| CT05 | Recusada | | |
-| CT06 | Confirmada, R$ 0,00 | | |
-| CT07 | Lista de espera, R$ 0,00 | | |
-| CT08 | Lista de espera, R$ 0,00 | | |
-| CT09 | Recusada | | |
-| CT10 | Recusada | | |
-| CT11 | Confirmada, R$ 0,00 | | |
-| CT12 | Confirmada, R$ 0,00 | | |
-| CT13 | Recusada | | |
-| CT14 | Recusada | | |
-| CT15 | Lista de espera, R$ 0,00 | | |
+| CT01 | Confirmada, R$ 0,00 | Confirmada, R$ 0,00 | Sim |
+| CT02 | Confirmada, R$ 15,00 | Confirmada, R$ 15,00 | Sim |
+| CT03 | Confirmada, R$ 7,50 | Confirmada, R$ 15,00 | Não |
+| CT04 | Confirmada, R$ 0,00 | Confirmada, R$ 0,00 | Sim |
+| CT05 | Recusada | Confirmada, R$ 0,00 | Não |
+| CT06 | Confirmada, R$ 0,00 | Confirmada, R$ 0,00 | Sim |
+| CT07 | Lista de espera, R$ 0,00 | Confirmada, R$ 0,00 | Não |
+| CT08 | Lista de espera, R$ 0,00 | Confirmada, R$ 0,00 | Não |
+| CT09 | Recusada | Confirmada, R$ 0,00 | Não |
+| CT10 | Recusada | Inscrição recusada: conflito de horário. | Sim |
+| CT11 | Confirmada, R$ 0,00 | Confirmada, R$ 0,00 | Sim |
+| CT12 | Confirmada, R$ 0,00 | Inscrição recusada: inscrições encerradas. | Não |
+| CT13 | Recusada | Inscrição recusada: inscrições encerradas. | Sim |
+| CT14 | Recusada | Inscrição recusada: inscrições encerradas. | Sim |
+| CT15 | Lista de espera, R$ 0,00 | Confirmada, R$ 15,00 | Não |
+
+### Resumo dos testes
+
+Foram executados os 15 casos de teste planejados na Parte 1.
+Desses testes, 8 passaram e 7 apresentaram resultados diferentes
+do esperado.
+
+As principais falhas encontradas estão relacionadas ao valor
+da segunda inscrição, ao limite de inscrições por participante,
+ao controle de vagas e ao prazo de inscrição.
+
+As evidências dos testes estão disponíveis na pasta `evidencias`.
