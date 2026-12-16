@@ -184,3 +184,41 @@ Escolhi seis casos de teste da Parte 1, começando pelos mais simples e acrescen
 | 6 | CT13 | Acrescenta a validação do prazo de inscrição | Recusar inscrições quando faltarem menos de dois dias |
 
 Em cada ciclo, escreveria primeiro o teste, verificaria a falha e faria apenas a implementação necessária para passar. Depois melhoraria o código, mantendo os testes anteriores aprovados.
+
+## Parte 5 - Pensar na automação
+
+### 5a. Pirâmide de testes
+
+| Caso | Nível de teste | Por quê? |
+|---|---|---|
+| CT03 | Unitário | Verifica o cálculo do valor da segunda inscrição, sem precisar acessar a interface |
+| CT12 | Unitário | Verifica a regra do prazo de inscrição a partir da quantidade de dias restantes |
+| CT07 | API | Verifica se o servidor retorna corretamente a entrada na lista de espera quando o minicurso está lotado |
+| CT01 | E2E | Verifica o processo de inscrição pela interface, desde o preenchimento dos campos até a confirmação apresentada ao participante |
+
+### 5b. Planejamento de um teste E2E
+
+**Caso escolhido:** CT01 - Inscrição de aluno do IFCE.
+
+1. Abrir a página de inscrições;
+2. Aguardar o formulário ficar disponível;
+3. Selecionar o perfil Aluno do IFCE;
+4. Deixar o campo de inscrições anteriores vazio;
+5. Informar o horário das 14h;
+6. Informar 5 vagas ocupadas, 0 pessoas na lista de espera e 10 dias restantes;
+7. Clicar no botão Inscrever;
+8. Aguardar a mensagem de resultado aparecer na tela;
+9. Verificar se a inscrição foi confirmada no minicurso das 14h;
+10. Verificar se o valor apresentado é R$ 0,00.
+
+Utilizaria o Playwright para automatizar esse fluxo, pois ele permite simular as ações do usuário no navegador e verificar o resultado apresentado na interface.
+
+### 5c. Integração contínua (CI)
+
+| Tipo de teste | Quando executar |
+|---|---|
+| Unitários | A cada push |
+| API | A cada pull request |
+| E2E | Toda noite |
+
+Executaria os testes unitários a cada push por serem mais rápidos. Os testes de API seriam executados antes da integração das alterações, e os testes E2E durante a noite, pois levam mais tempo.
