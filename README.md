@@ -169,3 +169,18 @@ Outras ocorrências do mesmo problema:
 Classifiquei como alta porque o sistema impede que os participantes façam inscrições dentro do prazo permitido.
 
 ![Evidência do BUG-04](evidencias/CT12.png)
+
+## Parte 4 - Planejar o TDD
+
+Escolhi seis casos de teste da Parte 1, começando pelos mais simples e acrescentando as outras regras aos poucos.
+
+| Ciclo | Caso | Por que este agora? | O que mudar no código |
+|---|---|---|---|
+| 1 | CT01 | É o cenário mais simples de inscrição | Retornar inscrição confirmada com valor de R$ 0,00 |
+| 2 | CT02 | Permite diferenciar os perfis dos participantes | Adicionar a cobrança de R$ 15,00 na primeira inscrição da comunidade externa |
+| 3 | CT05 | Verifica o limite de inscrições por participante | Recusar uma terceira inscrição confirmada |
+| 4 | CT07 | Verifica o que acontece quando não existem vagas disponíveis | Encaminhar o participante para a lista de espera quando o minicurso estiver lotado e houver espaço na lista de espera |
+| 5 | CT10 | Verifica se os horários das inscrições são compatíveis | Recusar a confirmação quando existir conflito de horário |
+| 6 | CT13 | Acrescenta a validação do prazo de inscrição | Recusar inscrições quando faltarem menos de dois dias |
+
+Em cada ciclo, escreveria primeiro o teste, verificaria a falha e faria apenas a implementação necessária para passar. Depois melhoraria o código, mantendo os testes anteriores aprovados.
