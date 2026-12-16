@@ -63,11 +63,11 @@ A regra M5 diz que os alunos do IFCE são isentos de pagamento. Já os participa
 | CT07 | Lista de espera, R$ 0,00 | Confirmada, R$ 0,00 | Não |
 | CT08 | Lista de espera, R$ 0,00 | Confirmada, R$ 0,00 | Não |
 | CT09 | Recusada | Confirmada, R$ 0,00 | Não |
-| CT10 | Recusada | Inscrição recusada: conflito de horário. | Sim |
+| CT10 | Recusada | Inscrição recusada: conflito de horário | Sim |
 | CT11 | Confirmada, R$ 0,00 | Confirmada, R$ 0,00 | Sim |
-| CT12 | Confirmada, R$ 0,00 | Inscrição recusada: inscrições encerradas. | Não |
-| CT13 | Recusada | Inscrição recusada: inscrições encerradas. | Sim |
-| CT14 | Recusada | Inscrição recusada: inscrições encerradas. | Sim |
+| CT12 | Confirmada, R$ 0,00 | Inscrição recusada: inscrições encerradas | Não |
+| CT13 | Recusada | Inscrição recusada: inscrições encerradas | Sim |
+| CT14 | Recusada | Inscrição recusada: inscrições encerradas | Sim |
 | CT15 | Lista de espera, R$ 0,00 | Confirmada, R$ 15,00 | Não |
 
 ### Resumo dos testes
@@ -81,3 +81,91 @@ da segunda inscrição, ao limite de inscrições por participante,
 ao controle de vagas e ao prazo de inscrição.
 
 As evidências dos testes estão disponíveis na pasta `evidencias`.
+
+## Parte 3 - Relatar os bugs
+
+### BUG-01 - Cobrança incorreta na segunda inscrição
+
+| Campo | Descrição |
+|---|---|
+| ID | BUG-01 |
+| Título | Valor incorreto na segunda inscrição da comunidade externa |
+| Regra | M5 |
+| Caso de teste | CT03 |
+| Passos | Selecionar comunidade externa, informar uma inscrição às 10h, solicitar o minicurso das 14h, informar 12 vagas ocupadas, 0 pessoas na lista de espera e 5 dias restantes. Clicar em Inscrever |
+| Esperado | Inscrição confirmada, R$ 7,50 |
+| Obtido | Inscrição confirmada, R$ 15,00 |
+| Gravidade | Alta |
+| Evidência | [CT03.png](evidencias/CT03.png) |
+
+Classifiquei como alta porque o participante está sendo cobrado acima do previsto pela regra M5.
+
+![Evidência do BUG-01](evidencias/CT03.png)
+
+### BUG-02 - Limite de inscrições não respeitado
+
+| Campo | Descrição |
+|---|---|
+| ID | BUG-02 |
+| Título | Sistema permite confirmar uma terceira inscrição |
+| Regra | M1 |
+| Caso de teste | CT05 |
+| Passos | Selecionar aluno do IFCE, informar inscrições às 8h e 10h, solicitar o minicurso das 14h, informar 6 vagas ocupadas, 0 pessoas na lista de espera e 7 dias restantes. Clicar em Inscrever |
+| Esperado | Inscrição recusada |
+| Obtido | Inscrição confirmada, R$ 0,00 |
+| Gravidade | Alta |
+| Evidência | [CT05.png](evidencias/CT05.png) |
+
+Classifiquei como alta porque permitir mais de duas inscrições pode prejudicar a disponibilidade de vagas para os demais participantes.
+
+![Evidência do BUG-02](evidencias/CT05.png)
+
+### BUG-03 - Inscrições confirmadas em minicursos lotados
+
+| Campo | Descrição |
+|---|---|
+| ID | BUG-03 |
+| Título | Sistema confirma inscrições mesmo com todas as vagas ocupadas |
+| Regra | M2 |
+| Casos de teste | CT07, CT08, CT09 e CT15 |
+| Passos | Selecionar aluno do IFCE, deixar as inscrições anteriores vazias, informar horário das 9h, 20 vagas ocupadas, 0 pessoas na lista de espera e 5 dias restantes. Clicar em Inscrever |
+| Esperado | Entrada na lista de espera, sem cobrança |
+| Obtido | Inscrição confirmada, R$ 0,00 |
+| Gravidade | Alta |
+| Evidências | [CT07](evidencias/CT07.png), [CT08](evidencias/CT08.png), [CT09](evidencias/CT09.png) e [CT15](evidencias/CT15.png) |
+
+Classifiquei como alta porque o sistema permite ultrapassar a capacidade do minicurso e não respeita o funcionamento da lista de espera.
+
+Outras ocorrências do mesmo problema:
+
+| Caso | Resultado esperado | Resultado obtido |
+|---|---|---|
+| CT08 | Lista de espera | Confirmada, R$ 0,00 |
+| CT09 | Recusada | Confirmada, R$ 0,00 |
+| CT15 | Lista de espera, R$ 0,00 | Confirmada, R$ 15,00 |
+
+![Evidência CT07](evidencias/CT07.png)
+
+![Evidência CT08](evidencias/CT08.png)
+
+![Evidência CT09](evidencias/CT09.png)
+
+![Evidência CT15](evidencias/CT15.png)
+
+### BUG-04 - Inscrições encerradas antes do prazo
+
+| Campo | Descrição |
+|---|---|
+| ID | BUG-04 |
+| Título | Sistema recusa inscrição faltando exatamente dois dias |
+| Regra | M4 |
+| Caso de teste | CT12 |
+| Passos | Selecionar aluno do IFCE, deixar as inscrições anteriores vazias, informar horário das 11h, 10 vagas ocupadas, 0 pessoas na lista de espera e 2 dias restantes. Clicar em Inscrever |
+| Esperado | Inscrição confirmada, R$ 0,00 |
+| Obtido | Inscrição recusada: inscrições encerradas |
+| Gravidade | Alta |
+| Evidência | [CT12.png](evidencias/CT12.png) |
+
+Classifiquei como alta porque o sistema impede que os participantes façam inscrições dentro do prazo permitido.
+
+![Evidência do BUG-04](evidencias/CT12.png)
