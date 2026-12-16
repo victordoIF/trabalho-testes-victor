@@ -96,11 +96,11 @@ As evidências dos testes estão disponíveis na pasta `evidencias`.
 | Esperado | Inscrição confirmada, R$ 7,50 |
 | Obtido | Inscrição confirmada, R$ 15,00 |
 | Gravidade | Alta |
-| Evidência | [CT03.png](evidencias/CT03.png) |
+| Evidência | [CT03.png](evidencias/funcionais/CT03.png) |
 
 Classifiquei como alta porque o participante está sendo cobrado acima do previsto pela regra M5.
 
-![Evidência do BUG-01](evidencias/CT03.png)
+![Evidência do BUG-01](evidencias/funcionais/CT03.png)
 
 ### BUG-02 - Limite de inscrições não respeitado
 
@@ -114,11 +114,11 @@ Classifiquei como alta porque o participante está sendo cobrado acima do previs
 | Esperado | Inscrição recusada |
 | Obtido | Inscrição confirmada, R$ 0,00 |
 | Gravidade | Alta |
-| Evidência | [CT05.png](evidencias/CT05.png) |
+| Evidência | [CT05.png](evidencias/funcionais/CT05.png) |
 
 Classifiquei como alta porque permitir mais de duas inscrições pode prejudicar a disponibilidade de vagas para os demais participantes.
 
-![Evidência do BUG-02](evidencias/CT05.png)
+![Evidência do BUG-02](evidencias/funcionais/CT05.png)
 
 ### BUG-03 - Inscrições confirmadas em minicursos lotados
 
@@ -132,7 +132,7 @@ Classifiquei como alta porque permitir mais de duas inscrições pode prejudicar
 | Esperado | Entrada na lista de espera, sem cobrança |
 | Obtido | Inscrição confirmada, R$ 0,00 |
 | Gravidade | Alta |
-| Evidências | [CT07](evidencias/CT07.png), [CT08](evidencias/CT08.png), [CT09](evidencias/CT09.png) e [CT15](evidencias/CT15.png) |
+| Evidências | [CT07](evidencias/funcionais/CT07.png), [CT08](evidencias/funcionais/CT08.png), [CT09](evidencias/funcionais/CT09.png) e [CT15](evidencias/funcionais/CT15.png) |
 
 Classifiquei como alta porque o sistema permite ultrapassar a capacidade do minicurso e não respeita o funcionamento da lista de espera.
 
@@ -144,13 +144,13 @@ Outras ocorrências do mesmo problema:
 | CT09 | Recusada | Confirmada, R$ 0,00 |
 | CT15 | Lista de espera, R$ 0,00 | Confirmada, R$ 15,00 |
 
-![Evidência CT07](evidencias/CT07.png)
+![Evidência CT07](evidencias/funcionais/CT07.png)
 
-![Evidência CT08](evidencias/CT08.png)
+![Evidência CT08](evidencias/funcionais/CT08.png)
 
-![Evidência CT09](evidencias/CT09.png)
+![Evidência CT09](evidencias/funcionais/CT09.png)
 
-![Evidência CT15](evidencias/CT15.png)
+![Evidência CT15](evidencias/funcionais/CT15.png)
 
 ### BUG-04 - Inscrições encerradas antes do prazo
 
@@ -164,11 +164,11 @@ Outras ocorrências do mesmo problema:
 | Esperado | Inscrição confirmada, R$ 0,00 |
 | Obtido | Inscrição recusada: inscrições encerradas |
 | Gravidade | Alta |
-| Evidência | [CT12.png](evidencias/CT12.png) |
+| Evidência | [CT12.png](evidencias/funcionais/CT12.png) |
 
 Classifiquei como alta porque o sistema impede que os participantes façam inscrições dentro do prazo permitido.
 
-![Evidência do BUG-04](evidencias/CT12.png)
+![Evidência do BUG-04](evidencias/funcionais/CT12.png)
 
 ## Parte 4 - Planejar o TDD
 
@@ -222,3 +222,106 @@ Utilizaria o Playwright para automatizar esse fluxo, pois ele permite simular as
 | E2E | Toda noite |
 
 Executaria os testes unitários a cada push por serem mais rápidos. Os testes de API seriam executados antes da integração das alterações, e os testes E2E durante a noite, pois levam mais tempo.
+
+## Parte 6 - Testar a segurança
+
+### 6a. Entradas inválidas
+
+| ID | Campo | Valor digitado | Resultado esperado | Resultado obtido | Passou? |
+|---|---|---|---|---|---|
+| SEG-T01 | Vagas ocupadas | -5 | Recusar e informar valor inválido | Inscrição confirmada, R$ 0,00 | Não |
+| SEG-T02 | Pessoas na lista de espera | abc | Recusar entrada sem numero | Inscrição confirmada, R$ 0,00 | Não |
+| SEG-T03 | Dias restantes | Vazio | Solicitar o preenchimento do campo | Inscrição recusada: inscrições encerradas | Não |
+| SEG-T04 | Vagas ocupadas | 2.5 | Recusar valor decimal | Inscrição confirmada, R$ 0,00 | Não |
+| SEG-T05 | Pessoas na lista de espera | 999999 | Recusar valor acima do limite | Inscrição confirmada, R$ 0,00 | Não |
+
+Os testes mostraram falhas na validação de entradas. O sistema aceitou valores que não eram pra serem aceitos, de acordo com as regras e, no caso do campo vazio, apresentou uma mensagem inadequada. Esses problemas podem comprometer a integridade dos dados.
+
+### 6b. Entradas maliciosas
+
+| ID | Entrada testada | Resultado esperado | Resultado obtido | Passou? |
+|---|---|---|---|---|
+| SEG-T06 | Marcação HTML em negrito | Exibir a entrada como texto, sem interpretar HTML | O horário 14h apareceu em negrito | Não |
+| SEG-T07 | Entrada com código JS, conforme o enunciado | Exibir como texto, sem executar código | O navegador executou o código e exibiu um alerta com a mensagem XSS | Não |
+
+Nos dois testes, o sistema interpretou o conteúdo digitado em vez de tratar ele apenas como texto. No primeiro, o horário apareceu em negrito e no segundo, ocorreu a execução de JS. Em um sistema real, essa vulnerabilidade poderia comprometer a segurança dos participantes e a privacidade dos seus dados.
+
+### 6c. Exposição de dados
+
+Ao verificar a lista de inscritos, identifiquei que o sistema mostra nome, CPF, e-mail e telefone dos participantes para todos que acessam a lista. Informações como CPF, e-mail e telefone não precisam estar disponíveis publicamente, pois não são necessárias para a consulta de uma lista de presença. Em um sistema real, essa exposição seria contrária aos princípios de necessidade e segurança previstos no artigo 6º da LGPD, podendo comprometer a privacidade dos participantes. Uma solução seria restringir o acesso a essas informações apenas aos responsáveis autorizados pelo evento. Os dados do simulador são fictícios. Mesmo assim, ocultei os valores de CPF, e-mail e telefone na evidência.
+
+**Referência:** [Lei nº 13.709/2018 - LGPD](https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm)
+
+![Evidência da exposição de dados](evidencias/seguranca/SEG-T08.png)
+
+### 6d. Registrar e proteger
+
+#### SEG-01 - Validação inadequada de entradas
+
+| Campo | Descrição |
+|---|---|
+| ID | SEG-01 |
+| Título | Sistema não valida corretamente os campos numéricos |
+| Regra | Validação de entradas e integridade dos dados |
+| Casos de teste | SEG-T01, SEG-T02, SEG-T03, SEG-T04 e SEG-T05 |
+| Passos | Selecionar aluno do IFCE, deixar as inscrições anteriores vazias, informar horário das 14h, -5 vagas ocupadas, 0 pessoas na lsita de espera e 10 dias restantes. Clicar em Inscrever |
+| Esperado | Recusar o valor negativo e informar o erro |
+| Obtido | Inscrição confirmada, R$ 0,00 |
+| Gravidade | Alta |
+| Evidências | [SEG-T01](evidencias/seguranca/SEG-T01.png), [SEG-T02](evidencias/seguranca/SEG-T02.png), [SEG-T03](evidencias/seguranca/SEG-T03.png), [SEG-T04](evidencias/seguranca/SEG-T04.png) e [SEG-T05](evidencias/seguranca/SEG-T05.png) |
+
+Classifiquei como alta porque a falta de validação permite que informações inválidas sejam utilizadas no processamento das inscrições.
+
+![Evidência SEG-T01](evidencias/seguranca/SEG-T01.png)
+
+![Evidência SEG-T02](evidencias/seguranca/SEG-T02.png)
+
+![Evidência SEG-T03](evidencias/seguranca/SEG-T03.png)
+
+![Evidência SEG-T04](evidencias/seguranca/SEG-T04.png)
+
+![Evidência SEG-T05](evidencias/seguranca/SEG-T05.png)
+
+#### SEG-02 - Vulnerabilidade XSS
+
+| Campo | Descrição |
+|---|---|
+| ID | SEG-02 |
+| Título | Sistema interpreta HTML e permite a execução indevida de JS |
+| Regra | Tratamento seguro das entradas do usuário |
+| Casos de teste | SEG-T06 e SEG-T07 |
+| Passos | Preencher o formulário com dados válidos, inserir os exemplos da Parte 6b do enunciado no campo de horário do minicurso e clicar em Inscrever. Realizar um teste por vez |
+| Esperado | Exibir o conteúdo como texto, sem interpretar HTML ou executar o JS |
+| Obtido | No primeiro teste, o horário apareceu em negrito e no segundo, o navegador exibiu um alerta com a mensagem XSS |
+| Gravidade | Alta |
+| Evidências | [SEG-T06](evidencias/seguranca/SEG-T06.png) e [SEG-T07](evidencias/seguranca/SEG-T07.png) |
+
+Classifiquei como alta porque a execução indevida de código no navegador pode comprometer a segurança e a privacidade dos usuários em um sistema real.
+
+![Evidência SEG-T06](evidencias/seguranca/SEG-T06.png)
+
+![Evidência SEG-T07](evidencias/seguranca/SEG-T07.png)
+
+#### SEG-03 - Exposição indevida de dados pessoais
+
+| Campo | Descrição |
+|---|---|
+| ID | SEG-03 |
+| Título | Dados pessoais dos participantes disponíveis na lista de inscritos |
+| Regra | Privacidade e proteção de dados |
+| Caso de teste | SEG-T08 |
+| Passos | Abrir a página do sistema e visualizar a seção "Inscritos no minicurso" |
+| Esperado | Exibir apenas as informações necessárias para a consulta da lista de presença |
+| Obtido | A lista apresenta nome, CPF, e-mail e telefone dos participantes |
+| Gravidade | Alta |
+| Evidência | [SEG-T08.png](evidencias/seguranca/SEG-T08.png) |
+
+Classifiquei como alta porque, em um sistema real, a exposição desnecessária dessas informações poderia comprometer a privacidade dos participantes.
+
+![Evidência SEG-T08](evidencias/seguranca/SEG-T08.png)
+
+#### Teste automatizado para evitar regressão
+
+**Falha escolhida:** SEG-01 - Validação inadequada de entradas.
+
+Utilizaria testes unitários para verificar a validação dos campos numéricos. Os testes enviariam valores negativos, textos, valores decimais, campos vazios e números acima dos limites permitidos. O resultado esperado seria a rejeição de todas as entradas inválidas. Também testaria valores válidos para garantir que a correção não impeça o funcionamento normal do sistema. Esses testes seriam executados automaticamente a cada push, utilizando o GitHub Actions, para identificar possíveis regressões.
