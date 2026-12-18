@@ -235,7 +235,7 @@ Executaria os testes unitários a cada push por serem mais rápidos. Os testes d
 | SEG-T04 | Vagas ocupadas | 2.5 | Recusar valor decimal | Inscrição confirmada, R$ 0,00 | Não |
 | SEG-T05 | Pessoas na lista de espera | 999999 | Recusar valor acima do limite | Inscrição confirmada, R$ 0,00 | Não |
 
-Os testes mostraram falhas na validação de entradas. O sistema aceitou valores que não eram pra serem aceitos, de acordo com as regras e, no caso do campo vazio, apresentou uma mensagem inadequada. Esses problemas podem comprometer a integridade dos dados.
+Os testes mostraram falhas na validação de entradas. O sistema aceitou valores que não eram pra serem aceitos, de acordo com as regras e, no caso do campo vazio, apresentou uma mensagem inadequada. A aceitação de uma quantidade negativa de vagas ocupadas pode gerar informações incorretas sobre a disponibilidade de vagas e comprometer o controle das inscrições.
 
 ### 6b. Entradas maliciosas
 
@@ -244,7 +244,7 @@ Os testes mostraram falhas na validação de entradas. O sistema aceitou valores
 | SEG-T06 | Marcação HTML em negrito | Exibir a entrada como texto, sem interpretar HTML | O horário 14h apareceu em negrito | Não |
 | SEG-T07 | Entrada com código JS, conforme o enunciado | Exibir como texto, sem executar código | O navegador executou o código e exibiu um alerta com a mensagem XSS | Não |
 
-Nos dois testes, o sistema interpretou o conteúdo digitado em vez de tratar ele apenas como texto. No primeiro, o horário apareceu em negrito e no segundo, ocorreu a execução de JS. Em um sistema real, essa vulnerabilidade poderia comprometer a segurança dos participantes e a privacidade dos seus dados.
+Nos dois testes, o sistema interpretou o conteúdo digitado em vez de tratar ele apenas como texto. No primeiro, o horário apareceu em negrito e no segundo, ocorreu a execução de JS. Em um sistema real, essa falha poderia permitir a exposição de informações pessoais a terceiros sem o conhecimento ou a autorização dos participantes.
 
 ### 6c. Exposição de dados
 
@@ -262,9 +262,10 @@ Ao verificar a lista de inscritos, identifiquei que o sistema mostra nome, CPF, 
 |---|---|
 | ID | SEG-01 |
 | Título | Sistema não valida corretamente os campos numéricos |
+| Tipo | Entrada inválida |
 | Regra | Validação de entradas e integridade dos dados |
 | Casos de teste | SEG-T01, SEG-T02, SEG-T03, SEG-T04 e SEG-T05 |
-| Passos | Selecionar aluno do IFCE, deixar as inscrições anteriores vazias, informar horário das 14h, -5 vagas ocupadas, 0 pessoas na lsita de espera e 10 dias restantes. Clicar em Inscrever |
+| Passos | Selecionar aluno do IFCE, deixar as inscrições anteriores vazias, informar horário das 14h, -5 vagas ocupadas, 0 pessoas na lista de espera e 10 dias restantes. Clicar em Inscrever |
 | Esperado | Recusar o valor negativo e informar o erro |
 | Obtido | Inscrição confirmada, R$ 0,00 |
 | Gravidade | Alta |
@@ -288,6 +289,7 @@ Classifiquei como alta porque a falta de validação permite que informações i
 |---|---|
 | ID | SEG-02 |
 | Título | Sistema interpreta HTML e permite a execução indevida de JS |
+| Tipo | XSS |
 | Regra | Tratamento seguro das entradas do usuário |
 | Casos de teste | SEG-T06 e SEG-T07 |
 | Passos | Preencher o formulário com dados válidos, inserir os exemplos da Parte 6b do enunciado no campo de horário do minicurso e clicar em Inscrever. Realizar um teste por vez |
@@ -308,6 +310,7 @@ Classifiquei como alta porque a execução indevida de código no navegador pode
 |---|---|
 | ID | SEG-03 |
 | Título | Dados pessoais dos participantes disponíveis na lista de inscritos |
+| Tipo | Exposição de dados |
 | Regra | Privacidade e proteção de dados |
 | Caso de teste | SEG-T08 |
 | Passos | Abrir a página do sistema e visualizar a seção "Inscritos no minicurso" |
@@ -325,3 +328,70 @@ Classifiquei como alta porque, em um sistema real, a exposição desnecessária 
 **Falha escolhida:** SEG-01 - Validação inadequada de entradas.
 
 Utilizaria testes unitários para verificar a validação dos campos numéricos. Os testes enviariam valores negativos, textos, valores decimais, campos vazios e números acima dos limites permitidos. O resultado esperado seria a rejeição de todas as entradas inválidas. Também testaria valores válidos para garantir que a correção não impeça o funcionamento normal do sistema. Esses testes seriam executados automaticamente a cada push, utilizando o GitHub Actions, para identificar possíveis regressões.
+
+## Parte 7 - Testar o desempenho
+
+### 7a. Carga crescente
+
+Executei sete testes de carga simulados, aumentando a quantidade de usuários simultâneos. Cada teste representa um período de 30 segundos.
+
+| Usuários | Vazão (req/s) | Média (ms) | p95 (ms) | Erros (%) |
+|---|---|---|---|---|
+| 10 | 17 | 81 | 152 | 0,0 |
+| 50 | 83 | 100 | 220 | 0,0 |
+| 100 | 151 | 163 | 408 | 0,0 |
+| 150 | 164 | 427 | 1270 | 9,8 |
+| 200 | 217 | 436 | 1569 | 31,6 |
+| 300 | 327 | 432 | 1996 | 53,8 |
+| 400 | 442 | 421 | 2309 | 66,0 |
+
+Evidências: [10 usuários](evidencias/desempenho/DES-T01.png), [50 usuários](evidencias/desempenho/DES-T02.png), [100 usuários](evidencias/desempenho/DES-T03.png), [150 usuários](evidencias/desempenho/DES-T04.png), [200 usuários](evidencias/desempenho/DES-T05.png), [300 usuários](evidencias/desempenho/DES-T06.png) e [400 usuários](evidencias/desempenho/DES-T07.png).
+
+![Resultados dos testes de carga](evidencias/desempenho/DES-T07.png)
+
+### 7b. Critério de aceitação
+
+Para 200 usuários simultâneos, o sistema devia ter apresentado um p95 de até 500 ms e uma taxa de erros abaixo de 1%.
+
+| Critério | Esperado | Obtido | Passou? |
+|---|---|---|---|
+| p95 | Até 500 ms | 1569 ms | Não |
+| Taxa de erros | Menor que 1% | 31,6% | Não |
+
+O sistema foi reprovado nos dois critérios de aceitação.
+
+#### DES-01 - Desempenho insuficiente com 200 usuários simultâneos
+
+| Campo | Descrição |
+|---|---|
+| ID | DES-01 |
+| Título | Sistema não atende aos critérios de desempenho com 200 usuários simultâneos |
+| Regra | Critérios de aceitação de desempenho |
+| Caso de teste | DES-T05 |
+| Passos | Abrir a seção de teste de carga, escolher 200 usuários simultâneos e clicar em Rodar teste de carga |
+| Esperado | p95 de até 500 ms e taxa de erros inferior a 1% |
+| Obtido | p95 de 1569 ms e taxa de erros de 31,6% |
+| Gravidade | Alta |
+| Evidência | [DES-T05.png](evidencias/desempenho/DES-T05.png) |
+
+Classifiquei como alta porque em um sistema real, a demora nas respostas e a quantidade de erros poderiam prejudicar as inscrições de vários participantes.
+
+![Evidência DES-01](evidencias/desempenho/DES-T05.png)
+
+### 7c. Limite de capacidade
+
+Entre as cargas testadas, a maior quantidade de usuários que atendeu aos dois critérios foi 100, com p95 de 408 ms e nenhum erro. A primeira carga que apresentou resultados fora dos limites foi a de 150 usuários, com p95 de 1270 ms e 9,8% de erros. Isso mostra que o desempenho começa a apresentar problemas entre 100 e 150 usuários simultâneos, considerando os cenários testados. Não é possível determinar o limite exato sem testar outras quantidades nesse intervalo. A partir de 150 usuários, o p95 e a taxa de erros continuaram aumentando conforme a carga cresceu, chegando a 2309 ms e 66% de erros com 400 usuários simultâneos.
+
+### 7d. Análise das métricas
+
+**1. A média de resposta praticamente não muda entre 150 e 400 usuários. Isso significa que o sistema continua funcionando bem?**
+
+Não. A média passou de 427 ms para 421 ms, mas o p95 aumentou de 1270 ms para 2309 ms e a taxa de erros passou de 9,8% para 66%. A média pode esconder respostas muito lentas e falhas, por isso é importante dá uma olhada as outras métricas.
+
+**2. A vazão continua aumentando até 400 usuários. Isso é um bom sinal?**
+
+Não necessariamente. A vazão aumentou de 164 para 442 requisições por segundo entre 150 e 400 usuários, mas a quantidade de erros também subiu. Requisições que falham rapidamente podem contribuir para uma vazão maior, sem representar uma melhoria no desempenho.
+
+### 7e. Tipo de teste de desempenho
+
+Utilizaria um teste de pico (Spike Test), pois na abertura das inscrições, centenas de participantes podem acessar o sistema de forma repentina. Esse teste permitiria verificar como o sistema se comporta diante de um aumento brusco na quantidade de usuários simultâneos.
